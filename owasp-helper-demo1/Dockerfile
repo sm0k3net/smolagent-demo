@@ -1,4 +1,4 @@
-# Pentest.Systems Assistant - Penetration Testing
+# OWASP Helper - Security Assessment Workspace
 # Multi-stage build for optimized container
 
 # ============================================
@@ -144,9 +144,9 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
 EXPOSE ${PORT}
 
 # Labels for container metadata
-LABEL maintainer="Pentest.Systems Assistant" \
+LABEL maintainer="OWASP Helper" \
       version="0.2.0" \
-      description="AI-powered penetration testing assistant" \
+      description="AI-assisted security assessment workspace" \
       org.opencontainers.image.source="https://github.com/sm0k3net/smolagent-demo"
 
 # Run the application

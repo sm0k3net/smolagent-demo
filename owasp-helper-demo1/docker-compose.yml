@@ -1,4 +1,4 @@
-# Pentest.Systems Assistant - Docker Compose Configuration
+# OWASP Helper - Docker Compose Configuration
 # Usage:
 #   Build:     docker-compose build
 #   Start:     docker-compose up -d
@@ -28,8 +28,10 @@ services:
     # Environment configuration
     environment:
       # API Keys (set in .env file)
-      - DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY}
+      - LLM_PROVIDER=${LLM_PROVIDER:-deepseek}
+      - DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY:-}
       - DEEPSEEK_API_BASE=${DEEPSEEK_API_BASE:-https://api.deepseek.com/v1}
+      - OPENROUTER_API_KEY=${OPENROUTER_API_KEY:-}
       
       # Search engine
       - SEARXNG_BASE_URL=${SEARXNG_BASE_URL:-}
@@ -62,7 +64,9 @@ services:
     
     # Volume mounts
     volumes:
-      # Persist reports and screenshots
+      # Persist application state written beneath /app/data.
+      - owasp-data:/app/data
+      # Retained named mounts for compatibility with existing deployments.
       - owasp-reports:/app/reports
       - owasp-screenshots:/app/screenshots
       
@@ -125,6 +129,8 @@ services:
 # Volumes
 # ============================================
 volumes:
+  owasp-data:
+    driver: local
   owasp-reports:
     driver: local
   owasp-screenshots:

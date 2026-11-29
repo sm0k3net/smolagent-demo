@@ -2,33 +2,42 @@
 
 ## Trust model
 
-OWASP Helper is a single-operator experimental assessment application. It has no user accounts, per-user permissions, or uniform target-scope policy. The API includes sensitive settings and scanner operations, so the default deployment must remain local or on a tightly controlled network. Agent-generated suggestions are untrusted input; review targets, commands, and outputs.
+OWASP Helper is an experimental, single-operator assessment workspace. It has no multi-user roles or authorization workflow and does **not** enforce a uniform authorized-target allowlist across every network-capable tool. Active scanner wrappers, HTTP helpers, browser automation, and delegated agents can contact caller-supplied destinations. A prompt, scenario plan, or warning is not an enforcement boundary. A mistaken or manipulated tool call can still reach a system outside the intended engagement.
 
 ## Network access
 
-The standalone server defaults to loopback. In Docker, the app listens on container interfaces while Compose publishes host ports on loopback by default. `LocalOrBasicAuthMiddleware` permits loopback clients if remote credentials are absent and requires HTTP Basic credentials for non-loopback requests when both `APP_USERNAME` and `APP_PASSWORD` are set. Health endpoints are public. Configure credentials before any remote access and terminate HTTPS at a trusted proxy. Basic authentication is not a substitute for TLS, multi-user authorization, rate limiting, or an audited identity provider. Do not trust arbitrary proxy client-IP headers.
+The standalone server defaults to loopback. Docker Compose publishes host ports on loopback by default while the app listens on its container interface. When both `APP_USERNAME` and `APP_PASSWORD` are set, HTTP Basic authentication is required for non-health routes and WebSocket clients; health endpoints are intentionally unauthenticated. Basic authentication is not multi-user authorization, rate limiting, or a substitute for TLS. For remote use, configure strong credentials, HTTPS at a trusted proxy, inbound restrictions, and do not trust arbitrary forwarded client-IP headers.
 
 Docker Compose host ports are loopback-published by default. Do not change this without a security review, firewall restrictions, HTTPS, strong credentials, and network isolation. A container is not a sandbox against a malicious target if it has broad network access.
 
-## Sensitive data
+## Network and integrations
 
-API keys, task prompts, chat/task state, notes, screenshots, reports, tool output, and integration settings may be persisted locally or returned by app APIs. Protect the host and backups, avoid unnecessary data collection, use short retention, and rotate credentials that may have been disclosed. Do not commit `.env` or real tokens.
+Optional integrations may send prompts, findings, scan data, or credentials to external providers. Enable only approved integrations, verify destination hostnames and TLS settings, use minimum-privilege credentials, and restrict notification recipients. Do not disable certificate verification in production.
 
 ## Scanning and egress
 
-The app wraps local scanner binaries and can make HTTP/browser requests. An operator must have explicit authorization for every target. Use network egress controls to prevent access to cloud metadata, internal management planes, and unrelated hosts. Enforce scope at the network boundary when possible. Observe rate limits and stop conditions.
+Use only written-authorized assets. Confirm the exact target, resolved host/address, paths, tool, method, flags, request rate, timing window, and stop condition before any active test. Keep the service on loopback or an isolated host/container, and use host/container firewall and egress rules to restrict internal networks, cloud metadata endpoints, and unrelated destinations. Do not expose the application directly to the public internet. Scope controls and human review remain operational responsibilities until a tested, uniform policy exists in code.
+
+## Evidence, reports, and retention
+
+Prompts, task state, notes, memory, screenshots, scan output, integration settings, and reports can contain sensitive information. Restrict file, volume, backup, and log access. Define a retention/deletion schedule and keep only evidence needed for the engagement. Local JSON files and Docker volumes are not encrypted storage.
+
+Report helpers apply best-effort redaction to auto-captured output, explicitly attached finding evidence, reproduction steps, command strings, and task-output report files. Tests cover representative credential patterns, not every format. This is not a complete data-loss-prevention system: other persistence paths, unfamiliar token formats, personal data, secrets in screenshots, and generated exports may remain sensitive. Review every report and artifact before storing or sharing it; use synthetic data for examples.
+
+In Docker Compose, `owasp-data` persists `/app/data` task, report, note, and memory files. `docker compose down --volumes` deletes named volumes. App-local state and settings—including chat history, provider/API-key and database-connection settings, schedules/task chains, and custom context—are outside that mount, may be ephemeral, and can contain credentials. Protect these files separately if they must survive container replacement. Back up only the data needed, protect it, and verify restoration in a separate test environment.
 
 ## Deployment checklist
 
-- Bind to loopback unless remote access is intentionally approved.
-- Set strong `APP_USERNAME` and `APP_PASSWORD` for any non-loopback access and use HTTPS.
+- Keep host access loopback-bound unless remote access is explicitly designed and reviewed.
+- Use strong private credentials and HTTPS for any non-loopback access.
 - Restrict inbound access, outbound egress, host permissions, and container resources.
-- Keep TLS verification enabled; use trusted certificates for integrations.
 - Do not mount the Docker socket or sensitive host directories.
-- Use minimum-privilege API keys, rotate on suspected exposure, and never include credentials in logs or prompts.
-- Restrict and encrypt backups when required; define a data retention and deletion process.
-- Run tests and a security review before upgrades; review dependency, base image, scanner, and template changes.
-- Confirm written authorization and scope before every assessment; manually verify generated findings.
+- Use minimum-privilege API keys and rotate any credential that may have been exposed.
+- Keep TLS verification enabled for provider integrations.
+- Back up required data and define retention/deletion controls.
+- Review dependencies, base images, scanner binaries, templates, and generated reports before production use.
+- Obtain written authorization and record exclusions, test windows, permitted techniques, rate limits, and stop conditions before each assessment.
+- Review and independently validate findings; phase flags and generated agent output do not prove tests ran.
 
 ## Vulnerability reporting
 

@@ -1,20 +1,31 @@
 # OWASP Helper
 
-OWASP Helper is an experimental, self-hosted AI-assisted security-assessment workspace in the `owasp-helper-demo1/` directory. It uses FastAPI and `smolagents` to provide a browser interface for security guidance, task tracking, optional reconnaissance/scanner integrations, evidence handling, and HTML/Markdown/PDF report generation. OWASP Helper is not an official OWASP project, a certified penetration-testing product, or an authorization system.
+OWASP Helper is an experimental, self-hosted AI-assisted security-assessment workspace in `owasp-helper-demo1/`. It combines a FastAPI browser UI, chat and task tracking, optional reconnaissance/scanner integrations, evidence handling, and HTML/Markdown/PDF report generation. It is not an official OWASP project, a certified penetration-testing product, or an authorization system.
 
-> **Authorized use only.** Test only assets covered by written permission and an explicit scope. Active scanners can disrupt services or access sensitive systems. Review targets and proposed actions before running tools. This application does not enforce target scope for every tool; deployment and operator controls remain essential.
+> **Authorized use only.** Test only assets covered by written permission and explicit scope. Active scanners can disrupt services or access sensitive systems. This application does **not** enforce an authorized-target allowlist uniformly across every network-capable tool. A prompt or warning is not a security boundary. Review every target/action and apply host/container egress controls.
 
-## Guides
+## UI preview
+
+The screenshots below were captured from the running local app using a synthetic, empty workspace; they contain no live target data.
+
+![OWASP Helper desktop workspace at 1440px](owasp-helper-demo1/docs/screenshots/owasp-helper-desktop.png)
+
+![OWASP Helper mobile workspace at 390px](owasp-helper-demo1/docs/screenshots/owasp-helper-mobile.png)
+
+## Guides and examples
 
 - [Installation and configuration](owasp-helper-demo1/docs/INSTALL.md)
-- [How to use OWASP Helper](owasp-helper-demo1/docs/USAGE.md)
+- [Usage and safe example workflows](owasp-helper-demo1/docs/USAGE.md)
+- [Assessment methodology and coverage semantics](owasp-helper-demo1/docs/ASSESSMENT-METHODOLOGY.md)
 - [Security, deployment, and operational precautions](owasp-helper-demo1/docs/SECURITY.md)
-- [Application README and quick-start options](owasp-helper-demo1/README.md)
+- [Application README](owasp-helper-demo1/README.md)
 - [Agent capabilities and limitations](agent_description.md)
+- [Synthetic use cases and prompts](owasp-helper-demo1/examples/USAGE-EXAMPLES.md)
+- [Illustrative synthetic report](owasp-helper-demo1/examples/sample-assessment-report.md)
 
 ## Quick start
 
-The supported local setup requires Python 3.10+, a provider API key, and Chromium for browser/PDF features. Optional scanners and integrations have separate prerequisites.
+Local setup requires Python 3.10+, an LLM provider key, and Chromium for browser/PDF features. Scanner binaries and third-party integrations are optional.
 
 ```bash
 git clone https://github.com/sm0k3net/smolagent-demo.git
@@ -27,48 +38,49 @@ python -m playwright install chromium
 cp .env.example .env
 ```
 
-Edit `.env` with a supported model provider credential. For the default DeepSeek provider:
-
-```dotenv
-LLM_PROVIDER=deepseek
-DEEPSEEK_API_KEY=your-provider-key
-```
-
-Then start the app from `owasp-helper-demo1/`:
+Set `LLM_PROVIDER=deepseek` with `DEEPSEEK_API_KEY`, or select `LLM_PROVIDER=openrouter` with `OPENROUTER_API_KEY`, then start the server from `owasp-helper-demo1/`:
 
 ```bash
 uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-Open <http://127.0.0.1:8000>. For Windows, Docker Compose, remote-access controls, environment variables, and troubleshooting, follow the [installation guide](owasp-helper-demo1/docs/INSTALL.md) and [security guide](owasp-helper-demo1/docs/SECURITY.md).
+Open <http://127.0.0.1:8000>. For Windows, Docker Compose, storage, remote-access controls, and troubleshooting, see the [installation guide](owasp-helper-demo1/docs/INSTALL.md).
 
 ## What is included
 
-- OWASP Top 10 (2021) lookup, vulnerability classification, and scoped test-scenario planning.
-- Browser automation and captured-response analysis, including an offline HTTP security-header analyzer that makes no network requests.
-- Optional active and passive tool integrations, depending on installed binaries, credentials, and environment configuration.
-- Task, notes, evidence, scan-output, and report workflows; report formats include HTML, Markdown, and PDF.
-- An agent-driven assessment workflow with finding validation and quality-review steps.
+- OWASP Top 10:2025 category IDs for new scenario planning, with legacy Top 10:2021 IDs retained for compatibility.
+- Versioned WSTG v4.2 references and category-specific, bounded scenario plans; generated scenarios are plans, not test results.
+- Offline analysis of supplied HTTP responses and optional browser/recon/scanner tools, whose availability depends on local binaries, credentials, and configuration.
+- Task, notes, evidence, scan-output, and report workflows, including report evidence sanitization and severity validation.
+- Responsive UI improvements and keyboard-operable scanner result controls.
 
-The availability and reliability of individual tools vary by deployment. A tool listed in the application is not proof that its binary, credentials, or external service is configured. Agent plans, phase flags, and generated findings do not establish that a test actually ran; verify evidence independently.
+OWASP identifies WSTG v4.2 as stable and v5.0 as in development; the unversioned `latest` pages may change. OWASP Top 10:2025 is the current released Top 10 baseline. See [assessment methodology](owasp-helper-demo1/docs/ASSESSMENT-METHODOLOGY.md) for exact sources and the process guidance.
 
-## Safety and deployment
+A tool listed in the application is not proof that its binary, credentials, or external service are configured. A phase flag, plan, generated scenario, or finding does not prove that a test ran. Verify evidence independently. Redaction is best-effort and does not guarantee that all sensitive data is removed.
 
-Run the app on a dedicated, isolated host or container and keep it bound to loopback unless you have deliberately designed and reviewed remote access. The application can invoke tools capable of making network requests, and it does not automatically confine every tool to an approved target list. For non-loopback use, configure authentication, HTTPS, network restrictions, least privilege, and egress controls. Do not expose the service directly to the public internet without a separate security review. Treat prompts, reports, screenshots, scan output, and integration credentials as sensitive data.
+## Safe sample workflows
 
-Read the full [security and deployment guide](owasp-helper-demo1/docs/SECURITY.md) before using the application with real systems or sensitive information.
+1. Analyze `owasp-helper-demo1/examples/captured-response.txt` as supplied offline data. Ask the assistant not to browse or call tools, and distinguish direct observations from hypotheses.
+2. Attach `owasp-helper-demo1/examples/access-control-matrix.csv` and request a non-executing role/resource test plan using synthetic data.
+3. Review the format in `owasp-helper-demo1/examples/sample-assessment-report.md`; it explicitly records that no live target was tested.
 
-## Development
+All samples use fictional/reserved values and are not evidence about real systems.
+
+## Testing
 
 From `owasp-helper-demo1/`:
 
 ```bash
 pip install -e ".[dev]"
 pytest -q
+python -m compileall -q app tests scripts
+python scripts/smoke_responsive_ui.py --base-url http://127.0.0.1:8000
 ```
 
-The test suite covers selected regression and workflow behaviors; it is not comprehensive validation of every scanner or integration. See the application's [README](owasp-helper-demo1/README.md) for Docker, Windows, configuration, and troubleshooting details. Contributions and issue reports should avoid publishing secrets, sensitive target data, or unredacted scan evidence.
+The responsive smoke command requires a running local app and Playwright Chromium. It checks 320px, 390px, 768px, 820px, and 1440px widths and uses a synthetic scanner entry; no scan is issued. The automated suite covers selected unit and workflow behaviors, not every scanner, provider, or external integration.
 
-## Project status and license
+## Deployment and project status
 
-OWASP Helper is an experimental operator-assist project. It can produce false positives, omit relevant issues, and generate unsafe or inaccurate suggestions if used without human review. It does not replace qualified security professionals, formal rules of engagement, or independent validation. See [`owasp-helper-demo1/LICENSE`](owasp-helper-demo1/LICENSE) for license terms.
+Keep the app bound to loopback unless remote access has been deliberately reviewed. For remote use, configure authentication, HTTPS, inbound restrictions, least privilege, resource limits, backups, retention, and outbound egress controls. Do not expose it directly to the public internet without a separate security review. Treat prompts, reports, screenshots, scan output, and credentials as sensitive.
+
+OWASP Helper is an experimental operator-assist project. It can produce false positives, omit issues, or suggest unsafe actions if used without qualified human review. It does not replace formal rules of engagement, professional security review, or independent validation. See [`owasp-helper-demo1/LICENSE`](owasp-helper-demo1/LICENSE) for license terms.

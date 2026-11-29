@@ -1,0 +1,20 @@
+SYNTHETIC TRAINING FIXTURE — NOT FROM A REAL SYSTEM
+No network request was made to example.invalid.
+
+GET /account/profile HTTP/1.1
+Host: example.invalid
+Accept: text/html
+
+HTTP/1.1 200 OK
+Date: Sun, 29 Nov 2026 00:00:00 GMT
+Content-Type: text/html; charset=utf-8
+X-Content-Type-Options: (not present in this synthetic fixture)
+X-Frame-Options: SAMEORIGIN
+Referrer-Policy: strict-origin-when-cross-origin
+Cache-Control: no-store
+
+<!doctype html>
+<html><head><title>Example Profile</title></head>
+<body><main><h1>Synthetic profile placeholder</h1></main></body></html>
+
+Notes: The text is intentionally incomplete and is not a complete browser/network capture. Do not infer production behavior from it. The fixture's stated absent header is a training cue, not a confirmed vulnerability.
