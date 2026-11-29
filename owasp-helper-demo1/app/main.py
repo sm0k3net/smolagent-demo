@@ -6613,7 +6613,7 @@ HTML = r"""
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Pentest.Systems Assistant - Professional Security Testing</title>
+<title>OWASP Helper - Security Assessment Workspace</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -13968,6 +13968,195 @@ body.light-theme .md-link { color: var(--primary); border-bottom-color: var(--pr
   .logo-icon { width: 40px; height: 40px; }
   h1 { font-size: 1.2rem; }
 }
+/* Adaptive layouts: keep the navigation useful without displacing the workspace. */
+.scanner-group-header,
+.scanner-item {
+  width: 100%;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.scanner-group-header {
+  background: transparent;
+}
+@media (max-width: 992px) {
+  .project-dashboard-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dashboard-main,
+  .dashboard-sidebar,
+  .dashboard-card {
+    min-width: 0;
+  }
+  .dashboard-card {
+    overflow-wrap: anywhere;
+  }
+  .scanner-group-header,
+  .scanner-item {
+    width: 100%;
+    border: 0;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .scanner-group-header {
+    background: transparent;
+  }
+  #sidebar.expanded {
+    width: clamp(240px, 32vw, 320px);
+    min-width: 0;
+  }
+}
+@media (max-width: 768px) {
+  html,
+  body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: clip;
+  }
+  header {
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0.65rem 0.75rem;
+  }
+  .logo-section {
+    flex: 1 1 180px;
+    min-width: 0;
+  }
+  .logo-section h1 {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    font-size: 1rem;
+  }
+  header .status-badge {
+    max-width: 100%;
+    white-space: nowrap;
+  }
+  .header-actions {
+    flex: 1 1 100%;
+    width: 100%;
+    justify-content: flex-start;
+    gap: 0.4rem;
+  }
+  .header-actions .btn {
+    min-height: 40px;
+    padding: 0.45rem 0.6rem;
+  }
+  .main-wrapper {
+    flex-direction: column;
+    min-width: 0;
+  }
+  #sidebar,
+  #sidebar.expanded {
+    position: relative;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none;
+    height: auto;
+    max-height: min(34dvh, 260px);
+    flex: 0 0 auto;
+  }
+  #sidebar.expanded .sidebar-tabs,
+  .sidebar-tabs {
+    flex-wrap: nowrap;
+    min-width: 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+  .sidebar-tab {
+    flex: 0 0 auto;
+    min-width: 52px;
+    min-height: 48px;
+    padding: 0.45rem 0.35rem;
+  }
+  .sidebar-tab .tab-label {
+    font-size: 0.6rem;
+  }
+  #sidebar.expanded .sidebar-header {
+    padding: 0.55rem 0.75rem;
+  }
+  #sidebar.expanded .sidebar-stats {
+    display: none;
+  }
+  main {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 0;
+    padding: 0.5rem;
+  }
+  #chat-container,
+  #messages,
+  .input-row,
+  .input-wrapper {
+    min-width: 0;
+    width: 100%;
+  }
+  #message-input {
+    min-height: 48px;
+    font-size: 16px;
+  }
+  .input-toolbar,
+  .input-toolbar-left,
+  .input-toolbar-right {
+    flex-wrap: wrap;
+  }
+  .input-toolbar {
+    justify-content: flex-start;
+    padding-inline: 0.5rem;
+  }
+  .toolbar-btn,
+  .mode-btn {
+    min-height: 40px;
+  }
+  .btn-send {
+    min-width: 48px !important;
+    padding: 0.75rem !important;
+  }
+  .project-dashboard-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+    padding: 0.75rem;
+  }
+  .vuln-modal {
+    padding: 0.5rem;
+  }
+  #scan-result-modal .vuln-modal-container {
+    width: calc(100vw - 1rem);
+    max-width: none;
+    max-height: calc(100dvh - 1rem);
+  }
+  #scan-result-modal .vuln-modal-header,
+  #scan-result-modal .vuln-modal-body,
+  #scan-result-modal .vuln-modal-footer {
+    padding: 0.75rem;
+  }
+  #scan-output {
+    height: min(42dvh, 400px) !important;
+    max-height: 42dvh;
+    overflow: auto;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+  #scan-target {
+    overflow-wrap: anywhere;
+  }
+}
+@media (max-width: 380px) {
+  header .status-badge {
+    font-size: 0.7rem;
+    padding: 0.3rem 0.5rem;
+  }
+  .header-actions {
+    justify-content: flex-start;
+  }
+  .project-dashboard-body {
+    padding: 0.5rem;
+  }
+}
 /* Keyboard focus and system-level reduced-motion support. */
 button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
   outline: 2px solid #7dd3fc;
@@ -13993,8 +14182,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       </svg>
     </div>
     <div>
-      <h1>Pentest.Systems Assistant</h1>
-      <div class="header-subtitle">AI-Powered Security Testing Platform</div>
+      <h1>OWASP Helper</h1>
+      <div class="header-subtitle">AI-Assisted Security Assessment Workspace</div>
     </div>
     <span class="status-badge disconnected" id="status-badge">
       <span class="status-dot"></span>
@@ -16334,7 +16523,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   
   <!-- Scan Result Modal -->
   <div class="vuln-modal" id="scan-result-modal">
-    <div class="vuln-modal-container" style="max-width: 900px;">
+    <div class="vuln-modal-container" role="dialog" aria-modal="true" aria-labelledby="scan-modal-title-text" tabindex="-1" style="max-width: 900px;">
       <div class="vuln-modal-header">
         <span class="vuln-modal-title">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
@@ -19349,18 +19538,22 @@ function renderScannersDb(data) {
   };
   
   let html = '';
+  let groupIndex = 0;
   for (const [toolName, scans] of Object.entries(data.scan_groups)) {
+    const groupId = `scanner-group-${groupIndex}`;
+    const itemsId = `scanner-group-items-${groupIndex}`;
+    groupIndex += 1;
     const icon = toolIcons[toolName.toLowerCase()] || toolIcons['default'];
     const scanCount = scans.length;
     const totalFindings = scans.reduce((sum, s) => sum + (s.findings_count || 0), 0);
     
     html += `
-      <div class="scanner-group" id="scanner-group-${toolName}">
-        <div class="scanner-group-header" onclick="toggleScannerGroup('${toolName}')">
-          <span class="scanner-group-name">${icon} ${toolName}</span>
+      <div class="scanner-group" id="${groupId}">
+        <button type="button" class="scanner-group-header" data-group-id="${groupId}" aria-expanded="false" aria-controls="${itemsId}">
+          <span class="scanner-group-name">${icon} ${escapeHtml(toolName)}</span>
           <span class="scanner-group-count">${scanCount} scans, ${totalFindings} findings</span>
-        </div>
-        <div class="scanner-group-items">
+        </button>
+        <div class="scanner-group-items" id="${itemsId}">
     `;
     
     scans.forEach(scan => {
@@ -19369,29 +19562,38 @@ function renderScannersDb(data) {
       const findingsClass = scan.findings_count > 0 ? '' : 'zero';
       
       html += `
-        <div class="scanner-item" onclick="viewScanResult('${scan.scan_id}')" title="${escapeHtml(target)}">
+        <button type="button" class="scanner-item" data-scan-id="${escapeHtml(String(scan.scan_id))}" title="${escapeHtml(target)}">
           <span class="scanner-item-target">${escapeHtml(shortTarget)}</span>
           <span class="scanner-item-findings ${findingsClass}">${scan.findings_count || 0} findings</span>
-        </div>
+        </button>
       `;
     });
     
     html += '</div></div>';
   }
-  
+
   container.innerHTML = html;
+  container.querySelectorAll('.scanner-group-header').forEach(header => {
+    header.addEventListener('click', () => toggleScannerGroup(header.dataset.groupId));
+  });
+  container.querySelectorAll('.scanner-item').forEach(item => {
+    item.addEventListener('click', () => viewScanResult(item.dataset.scanId));
+  });
 }
 
-function toggleScannerGroup(toolName) {
-  const group = document.getElementById('scanner-group-' + toolName);
+function toggleScannerGroup(groupId) {
+  const group = document.getElementById(groupId);
   if (group) {
-    group.classList.toggle('expanded');
+    const expanded = group.classList.toggle('expanded');
+    group.querySelector('.scanner-group-header')?.setAttribute('aria-expanded', String(expanded));
   }
 }
 
 let currentScanData = null;
+let scanModalReturnFocus = null;
 
 async function viewScanResult(scanId) {
+  scanModalReturnFocus = document.activeElement;
   try {
     const response = await fetch('/api/projects/' + currentDashboardProjectId + '/scanners-db/' + scanId);
     if (!response.ok) throw new Error('Failed to load scan result');
@@ -19402,7 +19604,9 @@ async function viewScanResult(scanId) {
     document.getElementById('scan-output').textContent = currentScanData.raw_output || 'No output';
     document.getElementById('scan-modal-title-text').textContent = `Scan Result: ${scanId}`;
     
-    document.getElementById('scan-result-modal').classList.add('active');
+    const modal = document.getElementById('scan-result-modal');
+    modal.classList.add('active');
+    requestAnimationFrame(() => modal.querySelector('[role="dialog"]')?.focus());
   } catch (error) {
     console.error('Error loading scan result:', error);
     showToast('error', 'Failed to load scan result');
@@ -19412,7 +19616,39 @@ async function viewScanResult(scanId) {
 function closeScanModal() {
   document.getElementById('scan-result-modal').classList.remove('active');
   currentScanData = null;
+  if (scanModalReturnFocus && typeof scanModalReturnFocus.focus === 'function') {
+    scanModalReturnFocus.focus();
+  }
+  scanModalReturnFocus = null;
 }
+
+document.addEventListener('keydown', event => {
+  const modal = document.getElementById('scan-result-modal');
+  if (!modal?.classList.contains('active')) return;
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    closeScanModal();
+    return;
+  }
+  if (event.key !== 'Tab') return;
+  const dialog = modal.querySelector('[role="dialog"]');
+  const focusable = Array.from(dialog.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'))
+    .filter(element => !element.disabled && element.offsetParent !== null);
+  if (!focusable.length) {
+    event.preventDefault();
+    dialog.focus();
+    return;
+  }
+  const first = focusable[0];
+  const last = focusable[focusable.length - 1];
+  if (event.shiftKey && (document.activeElement === first || document.activeElement === dialog)) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first.focus();
+  }
+});
 
 function downloadScanResult() {
   if (!currentScanData) return;
@@ -24752,7 +24988,7 @@ function handleWsOpen() {
   isReconnecting = false;
   statusBadge.className = 'status-badge connected';
   statusText.textContent = 'Connected';
-  addMessage('system', '🟢 Connected to Pentest.Systems Assistant - Ready for security analysis');
+  addMessage('system', '🟢 Connected to OWASP Helper - Ready for authorized assessment');
   
   // IMPORTANT: Send init message to register this WebSocket connection
   // This ensures the backend can route live updates to this connection
@@ -26468,7 +26704,7 @@ async def ws_endpoint(ws: WebSocket):
                 enable_report_mode(
                     title="Security Assessment Report",
                     target="Target to be specified",
-                    author="Pentest.Systems Assistant"
+                    author="OWASP Helper"
                 )
                 await ws.send_text(json.dumps({
                     "type": "report_mode",

@@ -327,9 +327,12 @@ def save_task_output_as_report(output: str, tool_name: str, target: str, file_ex
     filename = f"{tool_safe}_{target_safe}_{timestamp}_{report_id}.{extension}"
     file_path = reports_dir / filename
     
+    # Redact before writing so raw task output is never persisted verbatim here.
+    safe_output = redact_sensitive_output(str(output))
+
     # Save the output to file
     try:
-        file_path.write_text(output, encoding='utf-8')
+        file_path.write_text(safe_output, encoding='utf-8')
     except Exception as e:
         return f"Error saving report: {e}"
     
@@ -555,6 +558,15 @@ def redact_sensitive_output(value: str) -> str:
     return text
 
 
+def _normalize_finding_severity(value: object) -> str | None:
+    """Return the canonical report severity, or None for missing/invalid input."""
+    if not isinstance(value, str) or not value.strip():
+        return None
+    canonical = {"critical": "Critical", "high": "High", "medium": "Medium",
+                 "low": "Low", "info": "Info"}
+    return canonical.get(value.strip().casefold())
+
+
 def auto_capture_tool_output(tool_name: str, tool_args: dict, output: str, duration_ms: float = 0):
     """Automatically capture tool output to artifacts if report mode is enabled.
     
@@ -651,7 +663,7 @@ def _get_report_template_html() -> str:
 def enable_report_mode(
     title: str,
     target: str,
-    author: str = "Pentest.Systems Assistant",
+    author: str = "OWASP Helper",
     report_type: str = "Penetration Test"
 ) -> str:
     """Enable report generation mode. All subsequent findings will be collected for the report.
@@ -659,7 +671,7 @@ def enable_report_mode(
     Args:
         title: Report title (e.g., 'Security Assessment of Example Corp').
         target: Primary target (e.g., 'https://example.com').
-        author: Report author name (default 'Pentest.Systems Assistant').
+        author: Report author name (default 'OWASP Helper').
         report_type: Type of assessment (default 'Penetration Test').
     Returns: Confirmation that report mode is enabled.
     """
@@ -770,6 +782,10 @@ def add_finding_to_report(
     
     if not _REPORT_MODE_ENABLED:
         return "Report mode is not enabled. Use enable_report_mode() first."
+
+    normalized_severity = _normalize_finding_severity(severity)
+    if normalized_severity is None:
+        return "Invalid severity. Provide one of: Critical, High, Medium, Low, Info."
     
     import uuid
     from datetime import datetime
@@ -777,7 +793,7 @@ def add_finding_to_report(
     finding = {
         "id": len(_CURRENT_REPORT_DATA["findings"]) + 1,
         "title": title,
-        "severity": severity,
+        "severity": normalized_severity,
         "description": description,
         "impact": impact,
         "remediation": remediation,
@@ -785,10 +801,10 @@ def add_finding_to_report(
         "cvss_score": cvss_score or "N/A",
         "cwe_id": cwe_id or "N/A",
         "affected_component": affected_component or _CURRENT_REPORT_DATA.get("target", "N/A"),
-        "evidence": evidence or "",
-        "steps_to_reproduce": steps_to_reproduce or "",
+        "evidence": redact_sensitive_output(evidence or ""),
+        "steps_to_reproduce": redact_sensitive_output(steps_to_reproduce or ""),
         "tool_used": tool_used or "Not recorded",
-        "command_used": command_used or "",
+        "command_used": redact_sensitive_output(command_used or ""),
         "references": references or "",
         "validation_status": validation_status or "Not recorded",
         "validation_notes": validation_notes or "No QC notes were provided."
@@ -1143,7 +1159,7 @@ def add_finding_to_report(
         except Exception:
             pass
     
-    return f"✅ Finding #{finding['id']} added: [{severity}] {title}"
+    return f"✅ Finding #{finding['id']} added: [{normalized_severity}] {title}"
 
 
 def _sync_finding_to_project_vulndb(finding: dict):
@@ -3144,7 +3160,7 @@ def generate_html_report() -> str:
     html = html.replace("{{subtitle}}", sanitize_html(data.get("subtitle", "Penetration Test Report")))
     html = html.replace("{{target}}", sanitize_html(data.get("target", "N/A")))
     html = html.replace("{{date}}", sanitize_html(data.get("date", datetime.now().strftime("%Y-%m-%d"))))
-    html = html.replace("{{author}}", sanitize_html(data.get("author", "Pentest.Systems Assistant")))
+    html = html.replace("{{author}}", sanitize_html(data.get("author", "OWASP Helper")))
     html = html.replace("{{executive_summary_html}}", exec_summary_html)
     html = html.replace("{{critical_count}}", str(severity_counts["Critical"]))
     html = html.replace("{{high_count}}", str(severity_counts["High"]))
@@ -3267,7 +3283,7 @@ def generate_markdown_report() -> str:
     lines.append("")
     lines.append(f"- **Target:** {data.get('target', 'N/A')}")
     lines.append(f"- **Date:** {data.get('date', datetime.now().strftime('%Y-%m-%d'))}")
-    lines.append(f"- **Author:** {data.get('author', 'Pentest.Systems Assistant')}")
+    lines.append(f"- **Author:** {data.get('author', 'OWASP Helper')}")
     lines.append("")
     lines.append("---")
     lines.append("")
@@ -3656,7 +3672,7 @@ def generate_markdown_report() -> str:
     lines.append("- [NIST NVD](https://nvd.nist.gov/)")
     lines.append("")
     lines.append("---")
-    lines.append(f"*Report generated by Pentest.Systems Assistant on {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}*")
+    lines.append(f"*Report generated by OWASP Helper on {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}*")
     
     markdown_content = "\n".join(lines)
     

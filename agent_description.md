@@ -5,13 +5,13 @@ OWASP Helper is an experimental, self-hosted AI-assisted security-assessment wor
 ## Implemented capabilities
 
 - Browser-based chat, task tracking, notes, settings, and tools panels.
-- OWASP Top 10 (2021) lookup, vulnerability classification, and test-scenario generation.
+- OWASP Top 10:2025 category-specific scenario planning, with legacy Top 10:2021 IDs retained for compatibility.
 - Optional browser automation and a mix of passive and active security-tool wrappers.
 - An offline HTTP security-header analyzer that evaluates a supplied captured-header JSON object and does not make network requests.
 - Finding collection and validation workflows, scan-output storage, and HTML, Markdown, and PDF report generation.
 - Optional integrations that depend on local software, credentials, network access, and external service availability.
 
-The app includes a multi-agent workflow for reconnaissance, scanning, manual testing, quality review, reporting, and project/task coordination. Actual capabilities depend on the configured environment. A tool being present in the code or UI does not mean its executable or API credential is installed, configured, or available.
+The app includes a multi-agent workflow for reconnaissance, scanning, manual testing, quality review, reporting, and project/task coordination. Actual capabilities depend on the configured environment. A tool being present in the code or UI does not mean its executable or API credential is installed, configured, or available. Generated scenarios and phase states are not evidence that tests ran; consult the versioned [assessment methodology](owasp-helper-demo1/docs/ASSESSMENT-METHODOLOGY.md) for coverage semantics and workflow guidance.
 
 ## Typical operator workflow
 

@@ -1,0 +1,6 @@
+fixture_id,actor,resource,expected_behavior,synthetic_note
+AC-001,anonymous,public status page,Allow read,Public fixture route only
+AC-002,member,own profile,Allow read,Test-owned synthetic identity
+AC-003,member,another synthetic member profile,Deny read,Do not use real user data
+AC-004,admin,member profile,Allow only if authorized by policy,Review least-privilege expectations
+AC-005,member,admin settings,Deny read and write,No live action is performed
